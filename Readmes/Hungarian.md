@@ -34,7 +34,7 @@ https://github.com/user-attachments/assets/1f2c9877-c3d8-48cc-af3a-67eddadee963
 
 ### Támogatás:
 
-Ha élvezi a Darker++-t, fontolja meg, hogy támogasson minket a projekt fejlesztésében. A támogatása segít tovább fejleszteni ezt a programot ❤️
+Ha élvezi a Darker++-t, gondolja át, hogy támogasson minket a projekt fejlesztésében. A támogatása segít tovább fejleszteni a programot ❤️
 
  [![Donate](https://img.shields.io/badge/-❤️%20Támogatás-0D1117?style=for-the-badge&labelColor=0D1117)](https://www.sourcebr.com.br/doar)
 
