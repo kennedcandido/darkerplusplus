@@ -5,12 +5,44 @@ from pathlib import Path
 
 
 HAMMER_GAMES = {
+    "GarrysMod": {
+    "id": "gmod",
+    "name": "Hammer++ GMod",
+    "engine": "Source",
+    "bin": r"bin",
+    "exe_path": r"bin\win64\hammerplusplus.exe",
+    "banner_color": "#1a2e1a",
+    },
+    "Team Fortress 2": {
+        "id": "tf2",
+        "name": "Hammer++ TF2",
+        "engine": "Source",
+        "bin": r"bin",
+        "exe_path": r"bin\x64\hammerplusplus.exe",
+        "banner_color": "#3d1a08",
+    },
+    "Counter-Strike Source": {
+        "id": "css",
+        "name": "Hammer++ CS:S",
+        "engine": "Source",
+        "bin": r"bin",
+        "exe_path": r"bin\x64\hammerplusplus.exe",
+        "banner_color": "#0a1a2a",
+    },
+    "Day of Defeat Source": {
+        "id": "dods",
+        "name": "Hammer++ DoDS",
+        "engine": "Source",
+        "bin": r"bin",
+        "exe_path": r"bin\x64\hammerplusplus.exe",
+        "banner_color": "#1a1a08",
+    },
     "Half-Life 2": {
         "id": "hl2",
         "name": "Hammer++ HL2",
         "engine": "Source",
         "bin": r"bin",
-        "exe": "hammerplusplus.exe",
+        "exe_path": r"bin\hammerplusplus\bin\hammerplusplus.exe",
         "banner_color": "#0e2210",
     },
     "Left 4 Dead 2": {
@@ -18,55 +50,31 @@ HAMMER_GAMES = {
         "name": "Hammer++ L4D2",
         "engine": "Source",
         "bin": r"bin",
-        "exe": "hammerplusplus.exe",
+        "exe_path": r"bin\hammerplusplus\bin\hammerplusplus.exe",
         "banner_color": "#2a0808",
     },
-    "Team Fortress 2": {
-        "id": "tf2",
-        "name": "Hammer++ TF2",
+    "Portal": {
+        "id": "portal1",
+        "name": "Hammer++ Portal",
         "engine": "Source",
-        "bin": r"bin\x64",
-        "exe": "hammerplusplus.exe",
-        "banner_color": "#3d1a08",
+        "bin": r"bin",
+        "exe_path": r"bin\hammerplusplus\bin\hammerplusplus.exe",
+        "banner_color": "#0d1a2e",
     },
     "Portal 2": {
         "id": "portal2",
         "name": "Hammer++ Portal 2",
         "engine": "Source",
         "bin": r"bin",
-        "exe": "hammerplusplus.exe",
+        "exe_path": r"bin\hammerplusplus\bin\hammerplusplus.exe",
         "banner_color": "#1a0e35",
-    },
-    "GarrysMod": {
-        "id": "gmod",
-        "name": "Hammer++ GMod",
-        "engine": "Source",
-        "bin": r"bin\win64",
-        "exe": "hammerplusplus.exe",
-        "banner_color": "#1a2e1a",
-    },
-    "Counter-Strike Source": {
-        "id": "css",
-        "name": "Hammer++ CS:S",
-        "engine": "Source",
-        "bin": r"bin\x64",
-        "exe": "hammerplusplus.exe",
-        "banner_color": "#0a1a2a",
-    },
-    "Day of Defeat Source": {
-        "id": "dods",
-        "name": "Hammer++ DoDS",
-        "engine": "Source",
-        "bin": r"bin\x64",
-        "exe": "hammerplusplus.exe",
-        "banner_color": "#1a1a08",
     },
     "Source SDK Base 2013 Singleplayer": {
         "id": "sdk2013sp",
         "name": "Hammer++ SDK 2013 SP",
         "engine": "Source",
         "bin": r"bin",
-        "exe": "hammerplusplus.exe",
+        "exe_path": r"bin\hammerplusplus\bin\hammerplusplus.exe",
         "banner_color": "#252508",
     },
     "Source SDK Base 2013 Multiplayer": {
@@ -74,7 +82,7 @@ HAMMER_GAMES = {
         "name": "Hammer++ SDK 2013 MP",
         "engine": "Source",
         "bin": r"bin",
-        "exe": "hammerplusplus.exe",
+        "exe_path": r"bin\hammerplusplus\bin\hammerplusplus.exe",
         "banner_color": "#1a1408",
     },
     "Counter-Strike Global Offensive": {
@@ -82,9 +90,9 @@ HAMMER_GAMES = {
         "name": "Hammer++ CS:GO",
         "engine": "Source",
         "bin": None,
-        "exe": None,
+        "exe_path": None,
         "banner_color": "#0a1f2a",
-    },
+},
 }
 
 
@@ -163,9 +171,8 @@ def scan_tools() -> list[dict]:
         is_installed = False
         version = None
 
-        if game_path and game_info["bin"] and game_info["exe"]:
-            bin_path = game_path / game_info["bin"]
-            exe_path = bin_path / game_info["exe"]
+        if game_path and game_info["exe_path"]:
+            exe_path = game_path / game_info["exe_path"]
             if exe_path.exists():
                 is_installed = True
                 hammer_exe = str(exe_path)
