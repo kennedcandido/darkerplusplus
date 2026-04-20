@@ -10,6 +10,7 @@ from core.steam import scan_tools
 from core.hammer import open_hammer, open_folder
 from core.updater import get_latest_build, download_and_install, uninstall
 from utils.versions import get_version
+from utils import translator
 import sys
 
 def _build_tools_from_scan() -> list[Tool]:
@@ -72,6 +73,7 @@ class MainWindow(QMainWindow):
 
         self.topbar = Topbar()
         self.topbar.search_changed.connect(self._on_search)
+        self.topbar.language_changed.connect(self._on_language)
 
         content = QWidget()
         content_layout = QHBoxLayout(content)
@@ -126,11 +128,14 @@ class MainWindow(QMainWindow):
         return tools
 
     def _filter_title(self):
-        titles = {
-            "all": "All tools", "installed": "Installed",
-            "available": "Available", "updates": "Updates", "settings": "Settings"
+        keys = {
+            "all":      "all_tools",
+            "installed":"installed",
+            "available":"available",
+            "updates":  "updates",
+            "settings": "settings",
         }
-        return titles.get(self._current_filter, "All tools")
+        return keys.get(self._current_filter, "all_tools")
 
     def _on_filter(self, filter_id):
         self._current_filter = filter_id
@@ -241,3 +246,13 @@ class MainWindow(QMainWindow):
         self.detail._footer.setVisible(False)
         self.detail._body.setVisible(False)
         self.detail._header.setVisible(False)
+
+    def _on_language(self, lang):
+        translator.load(lang)
+        self._refresh_ui_text()
+
+    def _refresh_ui_text(self):
+        self.sidebar.refresh_text()
+        self.topbar.refresh_text()
+        self.detail.refresh_text()
+        self._load_tools()

@@ -5,6 +5,7 @@ from models.tool import Tool, ToolStatus
 from pathlib import Path
 from utils.icons import load_icon
 from PySide6.QtCore import QSize
+from utils import translator
 
 
 class ToolCard(QWidget):
@@ -87,13 +88,14 @@ class ToolCard(QWidget):
         badge = QLabel()
         badge.setFixedHeight(16)
 
-        styles = {
-            ToolStatus.INSTALLED:       ("Installed", "#1a3a1a", "#5ae87a", "#2a5a2a"),
-            ToolStatus.UPDATE_AVAILABLE:("Update",    "#3a2a0a", "#e8b84a", "#5a4a1a"),
-            ToolStatus.AVAILABLE:       ("Available", "#1a1a2a", "#666",    "#2a2a3a"),
+        status_keys = {
+            ToolStatus.INSTALLED:        ("status", "installed",       "#1a3a1a", "#5ae87a", "#2a5a2a"),
+            ToolStatus.UPDATE_AVAILABLE: ("status", "update_available","#3a2a0a", "#e8b84a", "#5a4a1a"),
+            ToolStatus.AVAILABLE:        ("status", "available",       "#1a1a2a", "#666",    "#2a2a3a"),
         }
 
-        text, bg, fg, border = styles[self.tool.status]
+        section, key, bg, fg, border = status_keys[self.tool.status]
+        text = translator.t(section, key)
         badge.setText(text)
         badge.setStyleSheet(f"""
             background-color: {bg};
@@ -113,7 +115,7 @@ class ToolCard(QWidget):
         layout.setSpacing(4)
 
         if self.tool.status == ToolStatus.INSTALLED:
-            btn_main = self._btn("Open", primary=True)
+            btn_main = self._btn(translator.t("card", "open"), primary=True)
             btn_main.clicked.connect(lambda: self.action_open.emit(self.tool))
             btn_folder = self._btn("", icon=True, icon_name="folder-open")
             btn_folder.clicked.connect(lambda: self.action_folder.emit(self.tool))
@@ -123,7 +125,7 @@ class ToolCard(QWidget):
             layout.addWidget(btn_settings)
 
         elif self.tool.status == ToolStatus.UPDATE_AVAILABLE:
-            btn_main = self._btn("Update", accent="#8a6200")
+            btn_main = self._btn(translator.t("card", "update"), accent="#8a6200")
             btn_main.clicked.connect(lambda: self.action_update.emit(self.tool))
             btn_folder = self._btn("...", icon=True)
             btn_folder.clicked.connect(lambda: self.action_folder.emit(self.tool))
@@ -131,7 +133,7 @@ class ToolCard(QWidget):
             layout.addWidget(btn_folder)
 
         else:
-            btn_main = self._btn("Install", muted=True)
+            btn_main = self._btn(translator.t("card", "install"), muted=True)
             btn_main.clicked.connect(lambda: self.action_install.emit(self.tool))
             layout.addWidget(btn_main)
 
