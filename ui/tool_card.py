@@ -26,64 +26,62 @@ class ToolCard(QWidget):
 
     def _build_ui(self):
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(10, 10, 10, 10)
+        layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(6)
 
-        layout.addWidget(self._build_banner())
+        self._banner_container = self._build_banner()
+        layout.addWidget(self._banner_container)
 
-        name = QLabel(self.tool.name)
-        name.setStyleSheet("font-size: 12px; font-weight: 600; color: #e0e0e0;")
-        name.setWordWrap(True)
+        self.lbl_name = QLabel(self.tool.name)
+        self.lbl_name.setObjectName("card_name")
+        self.lbl_name.setWordWrap(True)
+        self.lbl_name.setStyleSheet("font-size: 11px; font-weight: 600; color: #e0e0e0;")
 
         version_text = self.tool.version_installed or "—"
-        version = QLabel(f"{version_text} · {self.tool.engine}")
-        version.setStyleSheet("font-size: 10px; color: #555;")
+        self.lbl_version = QLabel(f"{version_text} · {self.tool.engine}")
+        self.lbl_version.setObjectName("card_version")
+        self.lbl_version.setStyleSheet("font-size: 10px; color: #555;")
 
-        layout.addWidget(name)
-        layout.addWidget(version)
+        layout.addWidget(self.lbl_name)
+        layout.addWidget(self.lbl_version)
         layout.addStretch()
         layout.addWidget(self._build_actions())
 
     def _build_banner(self):
-        banner = QWidget()
-        banner.setFixedHeight(75)
-        banner.setStyleSheet(f"border-radius: 5px;")
+        outer = QWidget()
+        outer.setFixedHeight(95)
+        self._banner_widget = outer
 
-        b_layout = QHBoxLayout(banner)
-        b_layout.setContentsMargins(0, 0, 8, 0)
-
-        # Tenta carregar imagem do jogo
         banner_path = Path(__file__).parent.parent / "assets" / "banners" / f"{self.tool.id}.png"
+
         if banner_path.exists():
             from PySide6.QtGui import QPixmap
-            img = QLabel()
-            img.setFixedSize(165, 75)
-            img.setAlignment(Qt.AlignCenter)
-            pixmap = QPixmap(str(banner_path)).scaled(
-                165, 75,
-                Qt.KeepAspectRatio,
-                Qt.SmoothTransformation
-            )
+            pixmap = QPixmap(str(banner_path))
+            self._banner_pixmap_orig = pixmap
+
+            img = QLabel(outer)
+            img.setFixedSize(165, 95)
+            img.setScaledContents(True)
             img.setPixmap(pixmap)
-            img.setStyleSheet(f"background-color: {self.tool.banner_color}; border-radius: 5px;")
-            b_layout.setContentsMargins(0, 0, 0, 0)
-            b_layout.addWidget(img)
+            img.move(0, 0)
+            self._banner_img = img
         else:
-            # Fallback para cor sólida com texto
-            banner.setStyleSheet(f"background-color: {self.tool.banner_color}; border-radius: 5px;")
+            self._banner_pixmap_orig = None
+            self._banner_img = None
+            outer.setStyleSheet(f"background-color: {self.tool.banner_color}; border-radius: 8px;")
             text = self.tool.id.upper()
             font_size = 14 if len(text) > 4 else 20
-            label = QLabel(text)
+            label = QLabel(text, outer)
             label.setStyleSheet(f"font-size: {font_size}px; font-weight: 700; color: rgba(255,255,255,0.85);")
-            b_layout.addWidget(label)
+            label.move(8, 30)
 
-        # Badge de status sempre por cima
-        status_badge = self._build_status_badge()
-        b_layout.addStretch()
-        b_layout.addWidget(status_badge, alignment=Qt.AlignTop | Qt.AlignRight)
+        badge = self._build_status_badge()
+        badge.setParent(outer)
+        badge.move(0, 6)
+        self._status_badge = badge
 
-        return banner
-
+        return outer
+    
     def _build_status_badge(self):
         badge = QLabel()
         badge.setFixedHeight(16)
@@ -175,14 +173,14 @@ class ToolCard(QWidget):
             btn.setSizePolicy(btn.sizePolicy().horizontalPolicy(), btn.sizePolicy().verticalPolicy())
             btn.setStyleSheet("""
                 QPushButton {
-                    background: #e05c20;
+                    background: #7c6be0;
                     border: none;
                     border-radius: 5px;
                     font-size: 11px;
                     color: white;
                     padding: 0 8px;
                 }
-                QPushButton:hover { background: #c94e17; }
+                QPushButton:hover { background: #6559c4; }
             """)
         elif muted:
             btn.setFixedHeight(24)
@@ -221,20 +219,20 @@ class ToolCard(QWidget):
         if self._is_selected:
             self.setStyleSheet("""
                 ToolCard {
-                    background: #271e17;
-                    border: 1px solid #e05c20;
-                    border-radius: 8px;
+                    background: #1e1a2e;
+                    border: 1px solid #7c6be0;
+                    border-radius: 10px;
                 }
             """)
         else:
             self.setStyleSheet("""
                 ToolCard {
-                    background: #222;
+                    background: #1e1e1e;
                     border: 1px solid #2a2a2a;
-                    border-radius: 8px;
+                    border-radius: 10px;
                 }
                 ToolCard:hover {
-                    background: #272727;
+                    background: #242424;
                     border-color: #333;
                 }
             """)
@@ -242,3 +240,14 @@ class ToolCard(QWidget):
     def mousePressEvent(self, event):
         self.selected.emit(self.tool)
         super().mousePressEvent(event)
+
+    def update_banner_size(self, card_width: int, banner_height: int):
+        self._banner_widget.setFixedHeight(banner_height)
+        self._banner_widget.setFixedWidth(card_width)
+
+        if self._banner_img and self._banner_pixmap_orig:
+            self._banner_img.setFixedSize(card_width, banner_height)
+
+        if hasattr(self, '_status_badge'):
+            badge_w = self._status_badge.sizeHint().width()
+            self._status_badge.move(card_width - badge_w - 6, 6)

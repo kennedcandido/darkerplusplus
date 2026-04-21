@@ -115,22 +115,18 @@ class DetailPanel(QWidget):
 
         banner_path = Path(__file__).parent.parent / "assets" / "banners" / f"{tool.id}.png"
         if banner_path.exists():
-            pixmap = QPixmap(str(banner_path)).scaled(
-                240, 80,
-                Qt.KeepAspectRatio,
-                Qt.SmoothTransformation
-            )
+            pixmap = QPixmap(str(banner_path))
             self.banner.setPixmap(pixmap)
-            self.banner.setScaledContents(False)
-            self.banner.setAlignment(Qt.AlignCenter)
+            self.banner.setScaledContents(True)
             self.banner.setText("")
-            self.banner.setStyleSheet(f"background-color: {self._tool.banner_color}; border-radius: 6px;")
+            self.banner.setStyleSheet("border-radius: 8px;")
+            self.banner.setFixedHeight(100)
         else:
             self.banner.setPixmap(QPixmap())
             self.banner.setText(tool.id.upper())
             self.banner.setStyleSheet(f"""
-                background-color: {tool.banner_color};
-                border-radius: 6px;
+                background-color: {self._tool.banner_color};
+                border-radius: 8px;
                 font-size: 28px;
                 font-weight: 700;
                 color: rgba(255,255,255,0.85);
@@ -247,8 +243,8 @@ class DetailPanel(QWidget):
 
         if accent:
             btn.setStyleSheet("""
-                QPushButton { background: #e05c20; border: none; border-radius: 6px; font-size: 12px; color: white; }
-                QPushButton:hover { background: #c94e17; }
+                QPushButton { background: #7c6be0; border: none; border-radius: 6px; font-size: 12px; color: white; }
+                QPushButton:hover { background: #6559c4; }
             """)
         elif danger:
             btn.setStyleSheet("""
