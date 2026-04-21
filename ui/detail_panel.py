@@ -160,9 +160,14 @@ class DetailPanel(QWidget):
         path_layout = self._path_section.layout()
         self._clear_layout(path_layout)
         if tool.install_path:
-            lbl = QLabel(tool.install_path)
+            lbl = QLabel()
             lbl.setStyleSheet("font-size: 10px; color: #555;")
             lbl.setWordWrap(True)
+            lbl.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            # Quebra apenas nas barras do path
+            path_display = tool.install_path.replace("\\", "\\\u200b")
+            lbl.setText(path_display)
+            lbl.setToolTip(tool.install_path)
             path_layout.addWidget(lbl)
 
         for key, val in rows:
