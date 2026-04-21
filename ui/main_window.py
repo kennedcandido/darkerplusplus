@@ -5,7 +5,6 @@ from ui.topbar import Topbar
 from ui.tool_grid import ToolGrid
 from ui.detail_panel import DetailPanel
 from models.tool import Tool, ToolStatus
-from models.tool import Tool, ToolStatus
 from core.steam import scan_tools
 from core.hammer import open_hammer, open_folder
 from core.updater import get_latest_build, download_and_install, uninstall
@@ -19,8 +18,8 @@ def _build_tools_from_scan() -> list[Tool]:
     latest = get_latest_build()
     tools = []
     for t in raw:
-        if t["bin_missing"]:
-            status = ToolStatus.AVAILABLE
+        if not t["game_installed"] or t["bin_missing"]:
+            status = ToolStatus.NOT_AVAILABLE
         elif t["is_installed"]:
             installed_build = t["version"]
             if latest and installed_build and installed_build != latest:
@@ -35,6 +34,7 @@ def _build_tools_from_scan() -> list[Tool]:
             name=t["name"],
             game=t["game"],
             engine=t["engine"],
+            hammer_type=t["hammer_type"],
             version_installed=t["version"] if t["is_installed"] else None,
             version_latest=latest if t["is_installed"] else None,
             install_path=t["install_path"],
@@ -138,10 +138,6 @@ class MainWindow(QMainWindow):
             tools = [t for t in tools if t.status == ToolStatus.AVAILABLE]
         elif self._current_filter == "updates":
             tools = [t for t in tools if t.status == ToolStatus.UPDATE_AVAILABLE]
-
-        if self._search_query:
-            q = self._search_query.lower()
-            tools = [t for t in tools if q in t.name.lower() or q in t.game.lower()]
 
         return tools
 
