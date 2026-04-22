@@ -52,11 +52,14 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle("Hammerfy")
         self.setMinimumSize(900, 600)
-        self.resize(1100, 680)
+        self.resize(1280, 760)
         self._all_tools = _build_tools_from_scan()
         self._current_filter = "all"
         self._search_query = ""
         self._build_ui()
+        self.detail.setVisible(False)
+        self._detail_divider.setVisible(False)
+        self._detail_divider.setMaximumWidth(0)
         self._load_tools()
 
     from ui.sidebar import Sidebar, SidebarLogo
@@ -170,6 +173,7 @@ class MainWindow(QMainWindow):
             self.grid.setVisible(False)
             self.about_panel.setVisible(True)
             self.settings_panel.setVisible(False)
+            self.detail.setVisible(False)
             self._detail_divider.setVisible(False)
             self._detail_divider.setMaximumWidth(0)
             self.detail._header.setVisible(False)
@@ -180,6 +184,7 @@ class MainWindow(QMainWindow):
             self.grid.setVisible(False)
             self.about_panel.setVisible(False)
             self.settings_panel.setVisible(True)
+            self.detail.setVisible(False)
             self._detail_divider.setVisible(False)
             self._detail_divider.setMaximumWidth(0)
             self.detail._header.setVisible(False)
@@ -190,6 +195,7 @@ class MainWindow(QMainWindow):
             self.grid.setVisible(True)
             self.about_panel.setVisible(False)
             self.settings_panel.setVisible(False)
+            self.detail.setVisible(False)
             self._load_tools()
             if self.detail._header.isVisible():
                 self._detail_divider.setVisible(True)
@@ -200,6 +206,7 @@ class MainWindow(QMainWindow):
 
     def _on_tool_selected(self, tool):
         self.detail.load_tool(tool)
+        self.detail.setVisible(True)
         self._detail_divider.setMaximumWidth(1)
         self._detail_divider.setVisible(True)
 
@@ -276,6 +283,10 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Hammerfy", f"Hammer++ instalado com sucesso!")
             self._all_tools = _build_tools_from_scan()
             self._load_tools()
+            if self.detail._header.isVisible() and self.detail._tool and self.detail._tool.id == tool.id:
+                updated_tool = next((t for t in self._all_tools if t.id == tool.id), None)
+                if updated_tool:
+                    self.detail.load_tool(updated_tool)
         else:
             QMessageBox.warning(self, "Hammerfy", f"Erro: {msg}")
 
@@ -303,6 +314,7 @@ class MainWindow(QMainWindow):
     def _on_empty_click(self):
         for card in self.grid._cards:
             card.set_selected(False)
+        self.detail.setVisible(False)
         self.detail._footer.setVisible(False)
         self.detail._body.setVisible(False)
         self.detail._header.setVisible(False)
