@@ -2,8 +2,9 @@ import os
 import struct
 import re
 from pathlib import Path
-from utils.versions import get_version
+from utils.versions import get_version, save_version
 from PySide6.QtCore import QFileSystemWatcher, QObject, Signal
+from utils.versions import get_version, save_version
 
 HAMMER_GAMES = {
     "GarrysMod": {
@@ -140,10 +141,6 @@ def find_library_folders(steam_path: Path) -> list[Path]:
 
 
 def find_installed_games(libraries: list[Path]) -> dict[str, Path]:
-    """
-    Varre as bibliotecas e retorna um dict com
-    nome_do_jogo -> pasta steamapps/common/jogo
-    """
     installed = {}
     for lib in libraries:
         common = lib / "common"
@@ -152,6 +149,7 @@ def find_installed_games(libraries: list[Path]) -> dict[str, Path]:
         for folder in common.iterdir():
             if folder.is_dir():
                 installed[folder.name] = folder
+                installed[folder.name.lower()] = folder
     return installed
 
 
@@ -166,19 +164,14 @@ def get_hammer_version(exe_path: Path) -> str | None:
     except Exception:
         return None
 
-
 def scan_tools() -> list[dict]:
-    """
-    Função principal — escaneia o sistema e retorna lista de dicts
-    com todas as ferramentas disponíveis e seu status.
-    """
     steam_path = find_steam_path()
     libraries = find_library_folders(steam_path) if steam_path else []
     installed_games = find_installed_games(libraries) if libraries else {}
 
     tools = []
     for game_folder_name, game_info in HAMMER_GAMES.items():
-        game_path = installed_games.get(game_folder_name)
+        game_path = installed_games.get(game_folder_name) or installed_games.get(game_folder_name.lower())
         hammer_exe = None
         is_installed = False
         version = None
@@ -189,21 +182,24 @@ def scan_tools() -> list[dict]:
                 is_installed = True
                 hammer_exe = str(exe_path)
                 version = get_version(game_info["id"])
-        
+                if version is None:
+                    version = "unknown"
+                    save_version(game_info["id"], "unknown")
+
         game_installed = game_folder_name in installed_games
 
         tools.append({
-            "id":           game_info["id"],
-            "name":         game_info["name"],
-            "game":         game_folder_name,
-            "engine":       game_info["engine"],
-            "hammer_type": game_info["hammer_type"],
-            "is_installed": is_installed,
+            "id":            game_info["id"],
+            "name":          game_info["name"],
+            "game":          game_folder_name,
+            "engine":        game_info["engine"],
+            "hammer_type":   game_info["hammer_type"],
+            "is_installed":  is_installed,
             "game_installed": game_installed,
-            "install_path": hammer_exe,
-            "version":      version,
-            "banner_color": game_info["banner_color"],
-            "bin_missing":  game_info["bin"] is None,
+            "install_path":  hammer_exe,
+            "version":       version,
+            "banner_color":  game_info["banner_color"],
+            "bin_missing":   game_info["bin"] is None,
         })
 
     return tools
