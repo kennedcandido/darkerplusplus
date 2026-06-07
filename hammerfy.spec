@@ -1,7 +1,38 @@
 from PyInstaller.building.build_main import Analysis, PYZ, EXE
-from PyInstaller.building.datastruct import TOC
+from PyInstaller.utils.win32.versioninfo import (
+    VSVersionInfo, FixedFileInfo, StringFileInfo,
+    StringTable, StringStruct, VarFileInfo, VarStruct
+)
 
 block_cipher = None
+
+version_info = VSVersionInfo(
+    ffi=FixedFileInfo(
+        filevers=(0, 1, 0, 0),
+        prodvers=(0, 1, 0, 0),
+        mask=0x3f,
+        flags=0x0,
+        OS=0x40004,
+        fileType=0x1,
+        subtype=0x0,
+        date=(0, 0)
+    ),
+    kids=[
+        StringFileInfo([
+            StringTable(
+                u'040904B0',
+                [StringStruct(u'CompanyName',      u'kenned-candido'),
+                 StringStruct(u'FileDescription',  u'Hammerfy — Gerenciador Hammer++'),
+                 StringStruct(u'FileVersion',      u'0.1.0.0'),
+                 StringStruct(u'InternalName',     u'Hammerfy'),
+                 StringStruct(u'LegalCopyright',   u'GPL-3.0'),
+                 StringStruct(u'OriginalFilename', u'Hammerfy.exe'),
+                 StringStruct(u'ProductName',      u'Hammerfy'),
+                 StringStruct(u'ProductVersion',   u'0.1.0.0')])
+        ]),
+        VarFileInfo([VarStruct(u'Translation', [0x0409, 1200])])
+    ]
+)
 
 a = Analysis(
     ['main.py'],
@@ -13,13 +44,7 @@ a = Analysis(
         ('styles',         'styles'),
         ('locales',        'locales'),
     ],
-    hiddenimports=[
-        'PySide6.QtCore',
-        'PySide6.QtGui',
-        'PySide6.QtWidgets',
-        'PySide6.QtSvg',
-        'winreg',
-    ],
+    hiddenimports=['winreg'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
@@ -51,36 +76,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon='assets/icons/hammerfy-icon.png',
+    icon='assets/icons/hammerfy-icon.ico',
     onefile=True,
-    # Version info makes the exe discoverable in Windows search
-    version='version_info.txt',
-)
-
-VSVersionInfo(
-  ffi=FixedFileInfo(
-    filevers=(0, 1, 0, 0),
-    prodvers=(0, 1, 0, 0),
-    mask=0x3f,
-    flags=0x0,
-    OS=0x40004,
-    fileType=0x1,
-    subtype=0x0,
-    date=(0, 0)
-  ),
-  kids=[
-    StringFileInfo([
-      StringTable(
-        u'040904B0',
-        [StringStruct(u'CompanyName', u'kenned-candido'),
-         StringStruct(u'FileDescription', u'Hammerfy — Hammer++ Manager'),
-         StringStruct(u'FileVersion', u'0.1.0.0'),
-         StringStruct(u'InternalName', u'Hammerfy'),
-         StringStruct(u'LegalCopyright', u'GPL-3.0'),
-         StringStruct(u'OriginalFilename', u'Hammerfy.exe'),
-         StringStruct(u'ProductName', u'Hammerfy'),
-         StringStruct(u'ProductVersion', u'0.1.0.0')])
-      ]),
-    VarFileInfo([VarStruct(u'Translation', [0x0409, 1200])])
-  ]
 )
