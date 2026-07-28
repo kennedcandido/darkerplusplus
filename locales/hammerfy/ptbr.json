@@ -7,7 +7,9 @@
         "updates": "Atualizações",
         "system": "Sistema",
         "settings": "Configurações",
-        "about": "Sobre"
+        "about": "Sobre",
+        "update_pill": "Atualizar para {version}",
+        "update_pill_downloading": "Baixando... {pct}%"
     },
     "topbar": {
         "search_placeholder": "Buscar ferramentas...",
@@ -55,7 +57,7 @@
         "language_label": "Idioma da interface"
     },
     "about": {
-        "description": "Um manager gratuito e open-source\npara o Hammer++, o editor de mapas\npara os jogos da Source Engine da Valve.",
+        "description": "Um gerenciador gratuito e open-source\npara o Hammer++, o editor de mapas\npara os jogos da Source Engine.",
         "section_info": "Info",
         "section_links": "Links",
         "created_by": "Criado por",
