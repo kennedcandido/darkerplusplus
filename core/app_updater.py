@@ -48,19 +48,45 @@ def check_for_update(include_beta: bool = True) -> tuple[bool, str, str, str]:
     if latest_norm == current_norm:
         return False, latest, "", body
 
-    # Find the Setup installer asset
+    # Prefer ZIP update asset for clean silent auto-update
+    zip_asset_url = None
+    exe_asset_url = None
+
     for asset in release.get("assets", []):
-        if "Setup" in asset["name"] and asset["name"].endswith(".exe"):
-            return True, latest, asset["browser_download_url"], body
+        name = asset.get("name", "").lower()
+        if name.endswith(".zip"):
+            zip_asset_url = asset.get("browser_download_url")
+        elif "setup" in name and name.endswith(".exe"):
+            exe_asset_url = asset.get("browser_download_url")
+
+    download_url = zip_asset_url or exe_asset_url
+    if download_url:
+        return True, latest, download_url, body
 
     return False, latest, "", body
 
 
+def get_update_temp_dir() -> Path:
+    """Returns a dedicated local AppData temp directory for downloading update installers."""
+    local_appdata = os.environ.get("LOCALAPPDATA")
+    if local_appdata:
+        temp_dir = Path(local_appdata) / "Hammerfy" / "temp"
+    else:
+        temp_dir = Path.home() / ".hammerfy" / "temp"
+    temp_dir.mkdir(parents=True, exist_ok=True)
+    return temp_dir
+
+
 def download_and_run_installer(url: str, version: str, progress_callback=None) -> bool:
-    """Downloads the installer with progress callback and launches it with silent flags."""
+    """Downloads the update package (.zip or .exe) with progress callback and hands off installation to HammerfyUpdater.exe or silent extraction."""
     try:
-        dest = Path.home() / "Downloads" / f"Hammerfy-Setup-{version}.exe"
-        req  = urllib.request.Request(url, headers={"User-Agent": "Hammerfy/0.1"})
+        temp_dir = get_update_temp_dir()
+        is_zip = url.lower().endswith(".zip") or ".zip?" in url.lower()
+        ext = ".zip" if is_zip else ".exe"
+        filename = f"Hammerfy-Update-{version}{ext}"
+        dest = temp_dir / filename
+
+        req = urllib.request.Request(url, headers={"User-Agent": "Hammerfy/0.1"})
         with urllib.request.urlopen(req, timeout=60) as resp:
             total = int(resp.headers.get("Content-Length", 0))
             downloaded = 0
@@ -76,8 +102,12 @@ def download_and_run_installer(url: str, version: str, progress_callback=None) -
                         pct = int(downloaded / total * 100)
                         progress_callback(pct)
 
-        # Clean PyInstaller environment variables to prevent child installer / new app
-        # from inheriting the old instance's temporary _MEIPASS folder and failing with 'Failed to load Python DLL'.
+        # Locate Hammerfy.exe and companion HammerfyUpdater.exe
+        app_dir = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).parent.parent
+        updater_exe = app_dir / "HammerfyUpdater.exe"
+        hammerfy_exe = app_dir / "Hammerfy.exe" if getattr(sys, "frozen", False) else sys.executable
+
+        # Clean PyInstaller environment variables
         env = os.environ.copy()
         meipass = getattr(sys, "_MEIPASS", None)
         env.pop("_MEIPASS", None)
@@ -88,22 +118,46 @@ def download_and_run_installer(url: str, version: str, progress_callback=None) -
             paths = [p for p in paths if p.rstrip("\\/") != meipass.rstrip("\\/")]
             env["PATH"] = os.pathsep.join(paths)
 
-        # Launch installer with flags to run automatically and handle running application files
-        subprocess.Popen([str(dest), "/SILENT", "/CLOSEAPPLICATIONS"], env=env)
+        if updater_exe.exists():
+            # Launch companion updater process
+            arg_type = "--zip" if is_zip else "--installer"
+            cmd = [
+                str(updater_exe),
+                "--pid", str(os.getpid()),
+                arg_type, str(dest),
+                "--target", str(app_dir),
+                "--version", str(version),
+                "--exe", str(hammerfy_exe)
+            ]
+            subprocess.Popen(cmd, env=env)
+        else:
+            # Fallback for dev mode / non-frozen execution
+            if is_zip:
+                import zipfile
+                with zipfile.ZipFile(dest, 'r') as z:
+                    z.extractall(app_dir)
+                try:
+                    dest.unlink()
+                except Exception:
+                    pass
+            else:
+                subprocess.Popen([str(dest), "/SILENT", "/CLOSEAPPLICATIONS", "/RESTARTAPPLICATIONS"], env=env)
+
         return True
     except Exception:
         return False
 
 
 def cleanup_downloaded_installers():
-    """Removes leftover Hammerfy-Setup-*.exe installers from Downloads folder."""
+    """Removes leftover Hammerfy-Setup-*.exe installers from temp and Downloads folders."""
     try:
-        downloads = Path.home() / "Downloads"
-        if downloads.exists():
-            for installer in downloads.glob("Hammerfy-Setup-*.exe"):
-                try:
-                    installer.unlink()
-                except Exception:
-                    pass
+        dirs_to_clean = [get_update_temp_dir(), Path.home() / "Downloads"]
+        for d in dirs_to_clean:
+            if d.exists():
+                for installer in d.glob("Hammerfy-Setup-*.exe"):
+                    try:
+                        installer.unlink()
+                    except Exception:
+                        pass
     except Exception:
         pass
