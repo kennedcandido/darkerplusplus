@@ -54,7 +54,12 @@
         "beta_updates_label": "Receive beta updates",
         "beta_updates_desc": "Receive pre-release versions.",
         "section_language": "Language",
-        "language_label": "Interface language"
+        "language_label": "Interface language",
+        "section_dev": "Developer",
+        "check_update_btn": "Check for updates",
+        "check_update_desc": "Forces a manual update check on GitHub.",
+        "open_changelog_btn": "Open Changelog",
+        "open_changelog_desc": "Displays the release notes window for testing."
     },
     "about": {
         "description": "A free and open-source manager\nfor Hammer++, the map editor\nfor Source Engine games.",
@@ -78,5 +83,12 @@
         "no_connection": "Could not check latest version. Check your connection.",
         "steam_not_found": "Steam not found.",
         "game_not_found": "Game not found in Steam library.\nInstall {game} first."
+    },
+    "changelog": {
+        "dialog_title": "Hammerfy {version} — What's New",
+        "title": "What's new in {version}?",
+        "badge": "NEW",
+        "button": "Got it!",
+        "fallback": "This release includes general improvements and bug fixes."
     }
 }
